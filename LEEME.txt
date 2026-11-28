@@ -22,3 +22,7 @@ Si cambias archivos, sube nueva versión: en sw.js cambia 'marcador-v1' por 'mar
 
 TV (Chromecast desde el PC), SANCIONES y JUGADORES: igual que en la versión anterior
 (botón "Pantalla TV", clic en esa ventana, Transmitir pestaña; solo una ventana controla el marcador).
+
+CELEBRACIONES DE GOL (dibujos al marcar)
+- Dos formas: (1) en Ajustes, "Subir carpeta" o "Añadir" (se guardan en el dispositivo);
+  (2) carpeta celebraciones/ del proyecto: mira celebraciones/LEEME.txt.
