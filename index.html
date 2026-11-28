@@ -231,7 +231,7 @@ body.panel #golFx{display:none!important}
   <div class="fila"><button class="b g" onclick="$('fileBg').click()">🖼 Fondo</button><button class="b g" onclick="fondoSAR()">Fondo SAR</button><button class="b g" onclick="quitarFondo()">Fondo liso</button><button class="b g" onclick="$('fileVid').click()">🎬 Vídeo de descanso</button><button class="b g" onclick="quitarVideo()">Quitar vídeo</button><span id="mediaInfo" class="hint"></span><input type="file" id="fileBg" accept="image/*" onchange="cargarFondo(event)" style="display:none"><input type="file" id="fileVid" accept="video/*" onchange="cargarVideo(event)" style="display:none"></div>
   <div class="fila"><label>Modo <select id="modo" onchange="cambiarModo()"><option value="2x30">Senior/Juvenil 2×30</option><option value="4x10">Alevín/Benjamín 4×10</option><option value="2x25">Infantil 2×25</option><option value="custom">Personalizado</option></select></label><label>Partes <input id="nPer" type="number" min="1" max="6" value="2" style="width:60px" onchange="cambiarModo(true)"></label><label>Min <input id="minPer" type="number" min="1" max="60" value="30" style="width:64px" onchange="cambiarModo(true)"></label><button class="b az" onclick="configDuracion()">⏱ Duración</button></div>
   <div class="fila"><b style="font-size:13px">🏁 Imagen del final del partido</b><button class="b g" onclick="$('fileFin').click()">🖼 Subir imagen</button><button class="b g" onclick="finQuitar()">Quitar</button><span id="finInfo" class="hint"></span><input type="file" id="fileFin" accept="image/*" onchange="finSubir(event)" style="display:none"></div>
-  <div class="fila"><b style="font-size:13px">🎉 Celebraciones de gol</b><button class="b g" onclick="$('fileCel').click()">＋ Añadir imágenes/vídeos</button><select id="celModo" onchange="celModo(this.value)"><option value="seq">Uno tras otro</option><option value="rnd">Al azar</option></select><button class="b g" onclick="celVaciar()">Vaciar</button><span id="celInfo" class="hint"></span><input type="file" id="fileCel" accept="image/*,video/mp4,video/webm" multiple onchange="celAnadir(event)" style="display:none"></div>
+  <div class="fila"><b style="font-size:13px">🎉 Celebraciones de gol</b><button class="b g" onclick="$('fileCel').click()">＋ Añadir imágenes/vídeos</button><button class="b g" onclick="$('dirCel').click()">📁 Subir carpeta</button><select id="celModo" onchange="celModo(this.value)"><option value="seq">Uno tras otro</option><option value="rnd">Al azar</option></select><button class="b g" onclick="celVaciar()">Vaciar</button><span id="celInfo" class="hint"></span><input type="file" id="fileCel" accept="image/*,video/mp4,video/webm" multiple onchange="celAnadir(event)" style="display:none"><input type="file" id="dirCel" webkitdirectory multiple onchange="celAnadir(event)" style="display:none"></div>
   <div class="fila" id="celLista"></div>
   <div class="fila"><label><input type="checkbox" id="sonido" checked> Bocina</label><label><input type="checkbox" id="animGol" checked onchange="S.animGol=this.checked;guardar()"> Animación de gol</label><button class="b g" onclick="probarGol()">⚽ Probar gol</button><button class="b g" onclick="bocina()">🔊 Probar</button><button class="b rj" onclick="resetTodo()">NUEVO PARTIDO</button><span style="flex:1"></span><button class="b" onclick="ajustes(false)">Cerrar</button></div>
   <p class="hint">Atajos: ← → suman gol (Ctrl resta) · Espacio inicia/para · números = dorsal · Esc cierra.</p>
@@ -263,7 +263,7 @@ body.panel #golFx{display:none!important}
  <div id="golTxt">¡GOOOL!</div><div id="golSub"></div></div>
 <div id="alerta"><div class="al-row"><img id="alFoto" class="al-foto" alt="" style="display:none"><div class="al-card" id="alCard"><span id="alDorsal"></span></div></div><div id="alTxt"></div><div id="alSub"></div></div>
 <div id="hintTV">Haz clic una vez aquí para activar sonido y pantalla completa</div>
-<div id="pantallaFinal"><div id="finSolo"></div><div id="finBg"></div><img id="finImg" alt=""><div id="finBar"><small>FINAL DEL PARTIDO</small><b id="finSc"></b></div><button id="cerrarFin" onclick="verFinal(false)">✕ Cerrar</button></div>
+<div id="pantallaFinal"><div id="finSolo"></div><div id="finBg"></div><img id="finImg" alt=""><button id="cerrarFin" onclick="verFinal(false)">✕ Cerrar</button></div>
 <div id="pantallaDescanso"><video id="vFull" loop playsinline></video><div id="descFallback"><b>DESCANSO</b><span id="dfSc"></span></div>
   <button id="cerrarDesc" onclick="verDescanso(false)">✕ Cerrar</button></div>
 
@@ -635,7 +635,7 @@ $('golFx').addEventListener('click',ocultarGol);
 
 /* ===== Final del partido: imagen de los niños celebrando ===== */
 let finOn=false,finUrl='';
-async function finInfo(){if(TV)return;const b=await IDB.get('finImg'),i=$('finInfo');if(i)i.textContent=b?('Imagen cargada ('+Math.round(b.size/1024)+' KB)'):'Sin imagen: se muestra solo el resultado'}
+async function finInfo(){if(TV)return;const b=await IDB.get('finImg'),i=$('finInfo');if(i)i.textContent=b?('Imagen cargada ('+Math.round(b.size/1024)+' KB)'):'Sin imagen: la pantalla del final saldrá vacía'}
 async function finSubir(ev){const f=ev.target.files[0];if(!f)return;
   try{
     /* se reduce a 1920 px para que pese poco y se vea nítida en la TV */
@@ -645,7 +645,7 @@ async function finSubir(ev){const f=ev.target.files[0];if(!f)return;
   }catch(e){try{await IDB.set('finImg',f)}catch(e2){alert('No se pudo guardar la imagen.')}}
   ev.target.value='';finInfo()}
 async function finQuitar(){await IDB.set('finImg',null);finInfo()}
-function finTexto(){$('finSc').textContent=nomEq('A')+'  '+S.pA+' - '+S.pB+'  '+nomEq('B')}
+function finTexto(){}
 async function verFinal(on,remoto){
   if(PREV){finOn=on;return}
   finOn=on;$('btnFin').innerText=on?'⏹ QUITAR FINAL':'🏁 FINAL';
@@ -667,12 +667,14 @@ async function celGuardar(){await IDB.set('celCfg',celCfg)}
 async function celPintar(){
   if(TV)return;const c=await celLeer();
   const l=$('celLista'),i=$('celInfo'),m=$('celModo');if(!l)return;
-  m.value=c.modo;i.textContent=c.items.length?(c.items.length+' / '+CEL_MAX+' cargadas'):'Sin cargar: sale la mascota por defecto';
+  m.value=c.modo;if(c.items.length)i.textContent=c.items.length+' / '+CEL_MAX+' cargadas';else{const f=await celCarpeta();i.textContent=f.length?('Usando la carpeta celebraciones/ ('+f.length+')'):'Sin cargar: sale la mascota por defecto'}
   l.innerHTML=c.items.map(x=>'<span class="celItem">'+esc(x.name)+' <button onclick="celQuitar(\''+x.id+'\')">✕</button></span>').join('');
 }
 async function celAnadir(ev){
   const c=await celLeer();
-  for(const f of Array.from(ev.target.files)){
+  const lista=Array.from(ev.target.files).filter(f=>/^(image\/|video\/(mp4|webm))/.test(f.type)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  if(!lista.length)alert('No hay imágenes ni vídeos en lo que has elegido.');
+  for(const f of lista){
     if(c.items.length>=CEL_MAX){alert('Máximo '+CEL_MAX+' celebraciones.');break}
     if(f.size>25*1048576){alert(f.name+' pesa más de 25 MB; no se añade.');continue}
     const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -685,18 +687,27 @@ async function celQuitar(id){const c=await celLeer();c.items=c.items.filter(x=>x
 async function celVaciar(){const c=await celLeer();if(!c.items.length||!confirm('¿Quitar todas las celebraciones?'))return;for(const x of c.items)await IDB.set('cel:'+x.id,null);c.items=[];c.idx=0;await celGuardar();celPintar()}
 async function celModo(v){const c=await celLeer();c.modo=v;await celGuardar()}
 /* Elige la siguiente celebración (solo la ventana de control) */
+let celCarp=null;
+/* Carpeta "celebraciones/" del proyecto: los nombres de archivo se escriben en celebraciones/lista.json */
+async function celCarpeta(){
+  if(celCarp)return celCarp;celCarp=[];
+  try{const r=await fetch('celebraciones/lista.json',{cache:'no-cache'});if(r.ok){const a=await r.json();
+    if(Array.isArray(a))celCarp=a.filter(n=>typeof n==='string'&&/\.(png|gif|webp|jpe?g|svg|mp4|webm)$/i.test(n)).slice(0,CEL_MAX).map(n=>({id:'f:'+n,name:n.replace(/\.[^.]+$/,''),video:/\.(mp4|webm)$/i.test(n)}))}}catch(e){}
+  return celCarp;
+}
 async function celSiguiente(){
-  const c=await celLeer();if(!c.items.length)return null;
-  const L=c.items.length;let n;
+  const c=await celLeer();const items=c.items.length?c.items:await celCarpeta();if(!items.length)return null;
+  const L=items.length;let n;
   if(c.modo==='rnd'&&L>1){do{n=Math.floor(Math.random()*L)}while(n===c.last)}
-  else n=((c.idx||0)+1<=L&&c.last!==undefined?(c.last+1):0)%L;
-  c.last=n;c.idx=n;celGuardar();return c.items[n];
+  else n=(typeof c.last==='number'?c.last+1:0)%L;
+  c.last=n;c.idx=n;celGuardar();return items[n];
 }
 /* Pone la celebración elegida (o la mascota por defecto) en los dos lados de la portería */
 async function ponerCel(id,video){
   celUrls.forEach(u=>URL.revokeObjectURL(u));celUrls=[];
   let src=MASCOTA_SAR,esV=false;
-  if(id){const b=await IDB.get('cel:'+id);if(b){src=URL.createObjectURL(b);celUrls.push(src);esV=!!video||/^video\//.test(b.type)}}
+  if(id&&id.startsWith('f:')){src='celebraciones/'+encodeURIComponent(id.slice(2));esV=!!video}
+  else if(id){const b=await IDB.get('cel:'+id);if(b){src=URL.createObjectURL(b);celUrls.push(src);esV=!!video||/^video\//.test(b.type)}}
   document.querySelectorAll('.mascota').forEach(m=>{
     m.innerHTML='';
     const e=document.createElement(esV?'video':'img');
